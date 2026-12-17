@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>헷갈려 밟아도, 차가 먼저 멈춥니다 | 페달오조작 방지장치 효과분석</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400..900&display=block">
+<style>
+@font-face{font-family:'NSKR';src:local('Noto Sans KR');font-weight:100 900;}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{background:#0F1B2D;overflow:hidden;width:100%;height:100%}
+body{font-family:'NSKR','Noto Sans KR','Malgun Gothic',sans-serif;color:#0F1B2D;letter-spacing:-0.02em}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#fff;transform-origin:0 0}
+.scene{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#fff;display:none}
+.abs{position:absolute}
+.cap{position:absolute;left:96px;top:64px;font-size:40px;font-weight:600;color:#4A5565;border-left:10px solid #0A5BD3;padding-left:22px;line-height:1.3}
+.title{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:144px;font-weight:800;line-height:1.28}
+.w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .02em .06em}
+.w>span{display:inline-block}
+.blue{color:#0A5BD3}
+.hl{position:relative;display:inline-block}
+.hl .w{position:relative}
+.ul{position:absolute;left:0;right:0;bottom:.12em;height:.22em;background:#D3E2F7;transform-origin:50% 100%}
+.kicker{position:absolute;left:0;right:0;top:200px;text-align:center;font-size:48px;font-weight:600;color:#4A5565}
+.logos{position:absolute;left:0;right:0;top:790px;display:flex;justify-content:center;align-items:center;gap:110px}
+#sub{position:absolute;left:50%;top:880px;background:rgba(15,27,45,.95);color:#fff;font-size:64px;font-weight:700;padding:20px 60px 24px;border-radius:999px;white-space:nowrap;opacity:0;line-height:1.3;z-index:10}
+#fn{position:absolute;left:96px;top:1026px;font-size:30px;font-weight:500;opacity:0;z-index:10}
+#panel{position:absolute;left:0;top:0;width:1920px;height:1080px;background:#FF7A1A}
+.pd{position:absolute;background:#fff;border:7px solid #0F1B2D;border-radius:28px}
+.pl{position:absolute;text-align:center;font-size:56px;font-weight:800;color:#0F1B2D}
+.grv{position:absolute;left:14%;right:14%;top:10%;bottom:10%;background:repeating-linear-gradient(transparent 0 40px,rgba(15,27,45,.13) 40px 56px)}
+.layer{position:absolute;left:0;top:0;width:100%;height:100%}
+.ctr{left:0;right:0;text-align:center;color:#fff}
+.lbl{position:absolute;text-align:center;font-weight:800}
+#play{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(15,27,45,.55);cursor:pointer;z-index:99}
+#play div{background:#fff;color:#0F1B2D;font:800 40px 'NSKR','Noto Sans KR',sans-serif;padding:28px 64px;border-radius:999px}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<div class="scene" id="s1"></div>
+
+<div class="scene" id="s2">
+  <svg class="abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0;top:0">
+    <g id="road">
+      <g id="roofs"></g>
+      <rect id="sw1" x="-400" y="230" width="2720" height="90" fill="#EEF1F5"/>
+      <rect x="-400" y="320" width="2720" height="360" fill="#D5DBE3"/>
+      <rect id="sw2" x="-400" y="680" width="2720" height="90" fill="#EEF1F5"/>
+      <g id="ped"><ellipse cx="0" cy="12" rx="42" ry="22" fill="#0F1B2D"/><circle cx="0" cy="2" r="24" fill="#4A5565"/></g>
+      <g id="pkT"></g><g id="pkB"></g>
+      <circle id="ring" cx="1120" cy="470" r="40" fill="none" stroke="#FF7A1A" stroke-width="9"/>
+      <g id="taxi">
+        <rect x="0" y="0" width="270" height="120" rx="32" fill="#fff" stroke="#0F1B2D" stroke-width="7"/>
+        <rect x="178" y="16" width="48" height="88" rx="12" fill="#4A5565"/>
+        <rect x="30" y="20" width="32" height="80" rx="10" fill="#4A5565"/>
+        <rect x="100" y="38" width="56" height="44" rx="8" fill="#0A5BD3"/>
+      </g>
+    </g>
+  </svg>
+  <div class="cap" id="s2cap">70대 택시 기사님 실제 사례</div>
+  <div id="panel">
+    <div class="pd" id="brk" style="left:1130px;top:330px;width:290px;height:180px;transform-origin:50% 100%"></div>
+    <div class="pl" id="brkl" style="left:1110px;top:540px;width:330px">브레이크</div>
+    <div id="acc" class="abs" style="background:#fff;transform-origin:50% 100%"><div class="grv"></div></div>
+    <div class="pl" id="accl" style="left:1560px;top:560px;width:200px">가속</div>
+    <svg id="arrow" class="abs" width="140" height="150" viewBox="0 0 140 150" style="left:1590px;top:40px">
+      <path d="M50 0 H90 V80 H130 L70 150 L10 80 H50 Z" fill="#0F1B2D"/>
+    </svg>
+  </div>
+</div>
+
+<div class="scene" id="s3" style="background:#FF7A1A">
+  <div id="wipe" class="abs" style="background:#0A5BD3;border-radius:50%"></div>
+  <div id="ring3" class="abs" style="border:10px solid #fff;border-radius:50%"></div>
+  <div class="abs" style="left:0;top:0;width:1920px;height:1080px;perspective:1400px;perspective-origin:960px 400px">
+    <div id="ped3" class="abs" style="transform-style:preserve-3d"></div>
+  </div>
+  <div id="l1" class="abs ctr" style="top:610px;font-size:80px;font-weight:800">페달오조작 방지장치</div>
+  <div id="l2" class="abs ctr" style="top:730px;font-size:48px;font-weight:600">시속 15km 이하에서 페달을 세게 밟으면, 가속을 막아 줍니다</div>
+</div>
+
+<div class="scene" id="s4">
+  <div class="cap" id="s4cap">멈춰 있다가 가속페달을 세게 밟았을 때</div>
+  <div id="timer" class="abs" style="left:1240px;top:70px;width:600px;height:60px">
+    <div class="abs" style="left:0;top:0;font-size:40px;font-weight:700;color:#4A5565">0초</div>
+    <div class="abs" style="left:90px;top:22px;width:400px;height:18px;border-radius:9px;background:#E3E7ED"></div>
+    <div id="tfill" class="abs" style="left:90px;top:22px;width:0;height:18px;border-radius:9px;background:#0A5BD3"></div>
+    <div class="abs" style="left:512px;top:0;font-size:40px;font-weight:700;color:#4A5565">5초</div>
+  </div>
+  <svg id="g4" class="abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0;top:0"></svg>
+  <div id="badge" class="abs" style="background:#1DB36B;text-align:center;color:#0F1B2D;overflow:hidden">
+    <div id="badget"><div style="font-size:92px;font-weight:900;margin-top:38px;line-height:1.1">77%</div>
+    <div style="font-size:56px;font-weight:800;line-height:1.2">낮음</div></div>
+  </div>
+</div>
+
+<div class="scene" id="s5">
+  <div class="cap" id="s5cap">같은 차량 2,085대 · 장착 전후 비교<br><span style="font-size:36px;font-weight:500">운행거리 100km당, 전년 같은 달 대비</span></div>
+  <div id="legend" class="abs" style="right:96px;top:70px;font-size:38px;font-weight:600;color:#4A5565;display:flex;gap:36px;align-items:center">
+    <span style="display:inline-flex;align-items:center;gap:12px"><i style="display:inline-block;width:40px;height:30px;border:4px dashed #8A94A3;border-radius:6px"></i>장착 전</span>
+    <span style="display:inline-flex;align-items:center;gap:12px"><i style="display:inline-block;width:40px;height:30px;background:#0A5BD3;border-radius:6px"></i>장착 후</span>
+  </div>
+  <div id="bars"></div>
+  <div id="b5" class="abs"></div>
+</div>
+
+<div class="scene" id="s6">
+  <div class="cap" id="s6cap">위험운전행동 전체 · 장착 직전 달 대비<br><span style="font-size:36px;font-weight:500">계절 차이 보정</span></div>
+  <div id="b6" class="abs" style="left:300px;top:298px;width:1500px;height:4px;background:#8A94A3"></div>
+  <svg id="g6" class="abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0;top:0"></svg>
+</div>
+
+<div class="scene" id="s7">
+  <div class="cap" id="s7cap">장치를 단 운전자 226명 설문 · 만족 63.3%</div>
+  <svg id="g7" class="abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0;top:0"></svg>
+  <div id="n7" class="abs ctr" style="top:420px;color:#0F1B2D;font-size:220px;font-weight:900;line-height:1">75.1%</div>
+  <div id="t7" class="abs ctr" style="top:680px;color:#0F1B2D;font-size:60px;font-weight:800"><span id="t7a">고령운전자 장착 의무화 </span><span id="chip" style="background:#1DB36B;padding:0 18px;border-radius:12px">찬성</span></div>
+  <div id="m7" class="abs" style="display:none;background:#1DB36B;color:#0F1B2D;font-size:60px;font-weight:800;text-align:center;overflow:hidden"><span id="m7t">찬성</span></div>
+</div>
+
+<div class="scene" id="s8"></div>
+
+<div id="fn"></div>
+<div id="sub"><span id="subt"></span></div>
+</div>
+<div id="play"><div>▶ 재생</div></div>
+
+<script>
+const W=1920, BLUE='#0A5BD3', OR='#FF7A1A', GR='#1DB36B', INK='#0F1B2D', G2='#4A5565', GRAY='#8A94A3', SVGNS='http://www.w3.org/2000/svg';
+const DUR=60, BPM=120;
+const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
+const P=(t,a,b)=>cl((t-a)/(b-a));
+const eo=x=>x>=1?1:1-Math.pow(2,-10*x);          // 지수 감속
+const ec=x=>1-Math.pow(1-x,3);
+const eio=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+const ein=x=>x*x*x;
+const spr=(dt,w=8)=>dt<=0?0:1-(1+dt*w)*Math.exp(-dt*w);    // 임계감쇠 스프링(오버슈트 없음)
+const dip=(lt,ti,k=12)=>{if(lt<ti)return 0;const x=(lt-ti)*k;return x*Math.exp(1-x);}  // 박자 액센트 0→1→0
+const lerp=(a,b,x)=>a+(b-a)*x;
+const $=id=>document.getElementById(id);
+const S=(tag,attrs,parent)=>{const e=document.createElementNS(SVGNS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;};
+const mix=(c1,c2,x)=>{const a=[1,3,5].map(i=>parseInt(c1.substr(i,2),16)),b=[1,3,5].map(i=>parseInt(c2.substr(i,2),16));return `rgb(${a.map((v,i)=>Math.round(lerp(v,b[i],x))).join(',')})`;};
+const fmt=v=>'−'+v.toFixed(1)+'%';
+const box=(el,r)=>{el.style.left=r[0]+'px';el.style.top=r[1]+'px';el.style.width=r[2]+'px';el.style.height=r[3]+'px';};
+const lr=(a,b,x)=>a.map((v,i)=>lerp(v,b[i],x));
+
+// ---------- 자막 대본 (문구·시간 수정은 여기서) ----------
+const SUB=[
+  [4.5, 8.5,'브레이크인 줄 알고…'],
+  [8.5, 11.8,'가속페달을 밟았습니다'],
+  [12.5,19.7,'그 순간, 장치가 가속을 막았습니다'],
+  [20.5,27.7,'꾹 밟아도, 5초 뒤 시속 9km'],
+  [28.5,35.7,'장착 후, 급하게 밟는 습관이 확 줄었습니다'],
+  [36.5,41.7,'달고 지낼수록, 더 줄었습니다'],
+  [42.5,47.0,'써 보신 분 4명 중 3명,'],
+  [47.0,51.7,'"고령운전자 모두 달자"고 답했습니다'],
+];
+// 하단 작은 출처 표기 [시작, 끝, 문구, 색]
+const FN=[
+  [16.5,19.0,"※ 규제샌드박스 실증특례 사업 제품('25.4~)",'#FFFFFF'],
+  [20.5,51.2,'※ 2026년 페달오조작 방지장치 보급사업 결과','#4A5565'],
+];
+const B=[0,4,12,20,28,36,42,52,60];   // 장면 경계(모두 마디 단위, 120BPM = 2초/마디)
+
+// ---------- S1·S8 타이틀 ----------
+const TITLE=`<div class="kicker">페달오조작 방지장치 효과분석 결과</div>
+<div class="title">
+  <div><span class="w"><span>헷갈려</span></span> <span class="w"><span>밟아도,</span></span></div>
+  <div><span class="w"><span>차가</span></span> <span class="w"><span>먼저</span></span> <span class="hl"><span class="ul"></span><span class="w blue"><span>멈춥니다</span></span></span></div>
+</div>
+<div class="logos"><img src="assets/logo_molit.png" style="height:120px" alt="국토교통부"><img src="assets/logo_ts.png" style="height:66px" alt="한국교통안전공단"></div>`;
+$('s1').innerHTML='<div id="s1road" class="abs" style="background:#D3E2F7;display:none"></div>'+TITLE;
+$('s8').innerHTML=TITLE;
+
+// ---------- S2 ----------
+(function(){
+  const car=(g,x,y)=>{S('rect',{x,y,width:200,height:88,rx:20,fill:'#A9B2BF'},g);S('rect',{x:x+138,y:y+12,width:40,height:64,rx:8,fill:'#8792A1'},g);};
+  [80,320,560,800,1220,1460,1700].forEach(x=>car($('pkT'),x,330));
+  [-40,200,440,680,920,1160,1400,1640].forEach(x=>car($('pkB'),x,582));
+  const rf=$('roofs');
+  [[620,130,260],[920,110,300],[1260,140,240],[1540,120,320],[100,790,300],[460,800,260],[800,790,340],[1180,800,280],[1500,790,300]].forEach(([x,y,w])=>S('rect',{x,y,width:w,height:90,rx:10,fill:'#E6EAF0'},rf));
+})();
+
+// ---------- S3 페달 → 방패 ----------
+const NL=10;
+const PEDAL=[[50,0],[88,0],[100,8],[100,50],[100,92],[88,100],[50,100],[12,100],[0,92],[0,50],[0,8],[12,0]];
+const SHIELD=[[50,0],[78,9],[100,14],[100,42],[90,70],[70,90],[50,100],[30,90],[10,70],[0,42],[0,14],[22,9]];
+const polyOf=m=>'polygon('+PEDAL.map((a,i)=>`${lerp(a[0],SHIELD[i][0],m)}% ${lerp(a[1],SHIELD[i][1],m)}%`).join(',')+')';
+$('acc').style.clipPath=polyOf(0);
+const layers=[];
+(function(){
+  const p=$('ped3');
+  for(let i=NL-1;i>=0;i--){
+    const d=document.createElement('div'); d.className='layer';
+    if(i===0) d.innerHTML='<div id="grv" class="grv"></div><svg class="abs" style="left:0;top:0;width:100%;height:100%" viewBox="0 0 340 400" preserveAspectRatio="none"><path id="chkp" d="M92 206 L152 266 L252 140" fill="none" stroke="#0A5BD3" stroke-width="34" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="320" stroke-dashoffset="320"/></svg>';
+    p.appendChild(d); layers[i]=d;
+  }
+})();
+
+// ---------- S4 속도계 ----------
+const ang=v=>135+v/60*270;
+const pt=(cx,cy,r,deg)=>{const a=deg*Math.PI/180;return [cx+r*Math.cos(a),cy+r*Math.sin(a)];};
+function arcD(cx,cy,r,d0,d1){
+  if(d1-d0<0.05)d1=d0+0.05;
+  const [x0,y0]=pt(cx,cy,r,d0),[x1,y1]=pt(cx,cy,r,d1);
+  return `M${x0} ${y0} A${r} ${r} 0 ${d1-d0>180?1:0} 1 ${x1} ${y1}`;
+}
+const G4={};
+(function(){
+  const g=$('g4');
+  [['L',500,'일반 급출발',G2,'#5B6676'],['R',1420,'장치 작동',BLUE,BLUE]].forEach(([k,cx,title,tc,vc])=>{
+    const cy=520,r=240, grp=S('g',{},g);
+    G4[k]={cx,grp};
+    G4[k].track=S('path',{fill:'none',stroke:'#E3E7ED','stroke-width':30,'stroke-linecap':'round'},grp);
+    G4[k].arc=S('path',{fill:'none',stroke:vc,'stroke-width':30,'stroke-linecap':'round'},grp);
+    G4[k].ticks=S('g',{},grp);
+    for(let v=0;v<=60;v+=10){
+      const [x0,y0]=pt(cx,cy,r-34,ang(v)),[x1,y1]=pt(cx,cy,r-58,ang(v));
+      S('line',{x1:x0,y1:y0,x2:x1,y2:y1,stroke:GRAY,'stroke-width':5},G4[k].ticks);
+      if(v%20===0){const [tx,ty]=pt(cx,cy,r+52,ang(v));const t=S('text',{x:tx,y:ty+12,'text-anchor':'middle','font-size':38,'font-weight':600,fill:G2},G4[k].ticks);t.textContent=v;}
+    }
+    G4[k].title=S('text',{x:cx,y:225,'text-anchor':'middle','font-size':60,'font-weight':800,fill:tc},grp); G4[k].title.textContent=title;
+    G4[k].nd=S('line',{x1:cx,y1:cy,x2:cx,y2:cy,stroke:INK,'stroke-width':12,'stroke-linecap':'round'},grp);
+    G4[k].hub=S('circle',{cx,cy,r:24,fill:INK},grp);
+    const n=S('text',{x:cx,y:cy+300,'text-anchor':'middle','font-weight':900,fill:k==='R'?BLUE:INK},grp);
+    G4[k].numEl=n; G4[k].num=S('tspan',{'font-size':120},n); const u=S('tspan',{'font-size':44,'font-weight':700,dx:10},n); u.textContent='km/h';
+  });
+})();
+
+// ---------- S5 막대 ----------
+const BARS=[['급감속',45.8],['급가속',33.8],['과속',22.8],['위험운전 전체',24.2]];
+const BH=440, BASE=790, BAR0=[340,BASE-BH,200,BH];
+(function(){
+  const bx=$('bars');
+  BARS.forEach(([name],i)=>{
+    const cx=440+i*350;
+    bx.insertAdjacentHTML('beforeend',
+      `<div class="abs" id="gh${i}" style="left:${cx-100}px;top:${BASE-BH}px;width:200px;height:${BH}px;border:5px dashed ${GRAY};border-bottom:none;border-radius:18px 18px 0 0"></div>`+
+      `<div class="abs" id="br${i}" style="left:${cx-100}px;width:200px;border-radius:18px 18px 0 0"></div>`+
+      `<div class="lbl" id="bv${i}" style="left:${cx-180}px;top:${BASE-BH-130}px;width:360px;font-size:84px;color:${BLUE}"></div>`+
+      `<div class="lbl" id="bn${i}" style="left:${cx-180}px;top:${BASE+14}px;width:360px;font-size:${name.length>4?46:54}px;color:${INK}">${name}</div>`);
+  });
+})();
+const B5A=[200,BASE,1520,5], B5B=[300,298,1500,4];
+
+// ---------- S6 계단 그래프 ----------
+const G6={};
+(function(){
+  const g=$('g6');
+  const X=[300,680,1060,1440], V=[0,7.2,11.6,14.0], Y=V.map(v=>300+v*30);
+  G6.guides=[];G6.months=[];
+  ['장착 직전','1개월 후','2개월 후','3개월 후'].forEach((s,i)=>{
+    G6.guides[i]=S('line',{x1:X[i],y1:300,x2:X[i],y2:300,stroke:'#E3E7ED','stroke-width':4},g);
+    const t=S('text',{x:X[i],y:225,'text-anchor':'middle','font-size':44,'font-weight':700,fill:G2},g); t.textContent=s; G6.months[i]=t;
+  });
+  G6.path=S('path',{d:`M${X[0]} ${Y[0]} H${X[1]} V${Y[1]} H${X[2]} V${Y[2]} H${X[3]} V${Y[3]}`,fill:'none',stroke:BLUE,'stroke-width':14,'stroke-linejoin':'round','stroke-linecap':'round'},g);
+  G6.len=380*3+V[3]*30; G6.path.setAttribute('stroke-dasharray',G6.len+' '+G6.len);
+  G6.d0=S('circle',{cx:X[0],cy:Y[0],r:16,fill:INK},g);
+  G6.cum=[0,380+V[1]*30,380*2+V[2]*30,380*3+V[3]*30];
+  G6.dots=[];G6.lbls=[];G6.X=X;G6.Y=Y;
+  for(let i=1;i<4;i++){
+    G6.dots[i]=S('circle',{cx:X[i],cy:Y[i],r:i===3?24:18,fill:BLUE},g);
+    const t=S('text',{x:i===3?X[i]:X[i]+36,y:Y[i]+(i===3?150:84),'text-anchor':i===3?'middle':'start','font-size':i===3?120:68,'font-weight':900,fill:i===3?BLUE:INK},g);
+    t.textContent=fmt(V[i]); G6.lbls[i]=t;
+  }
+})();
+
+// ---------- S7 사람 아이콘 ----------
+const G7=[];
+(function(){
+  const g=$('g7'), defs=S('defs',{},g);
+  for(let i=0;i<4;i++){
+    const x=620+i*190, y=120, grp=S('g',{},g);
+    const cp=S('clipPath',{id:'cp'+i},defs); const r=S('rect',{x,y:y+260,width:170,height:0},cp);
+    const head=`M${x+85} ${y+8} a48 48 0 1 0 0.01 0 Z`;
+    const body=`M${x+10} ${y+260} V${y+170} Q${x+10} ${y+118} ${x+62} ${y+118} H${x+108} Q${x+160} ${y+118} ${x+160} ${y+170} V${y+260} Z`;
+    const ol=S('g',{},grp); [head,body].forEach(d=>S('path',{d,fill:'#EEF1F5',stroke:'#C3CAD4','stroke-width':6},ol));
+    const fg=S('g',{'clip-path':`url(#cp${i})`},grp); [head,body].forEach(d=>S('path',{d,fill:GR,stroke:INK,'stroke-width':6},fg));
+    G7[i]={r,y,grp,ol};
+  }
+  G7.h0=S('circle',{cx:705,cy:176,r:48,fill:GR},G7[0].grp);
+})();
+
+// ---------- 레이아웃 측정(장면 간 변형용) ----------
+let UL=[0,0,1,1], CHIP=[0,0,1,1];
+function measure(){
+  const st=$('stage'), sr=st.getBoundingClientRect(), k=sr.width/1920;
+  const rel=el=>{const r=el.getBoundingClientRect();return [(r.left-sr.left)/k,(r.top-sr.top)/k,r.width/k,r.height/k];};
+  seek(1.0); UL=rel($('s1').querySelector('.ul'));
+  seek(49.0); CHIP=rel($('chip'));
+}
+
+// ---------- 장면 렌더러 ----------
+const R=[
+  lt=>{ // S1 : 훅 → 하이라이트 바가 도로로
+    const root=$('s1');
+    root.querySelectorAll('.w>span').forEach((w,i)=>{
+      const ex=eio(P(lt,3.0+i*0.06,3.5+i*0.06));
+      w.style.transform=`translateY(${dip(lt,0.5+i*0.5)*9-ex*118}%)`;
+    });
+    const ul=root.querySelector('.ul'); ul.style.transform=`scaleY(${1+0.9*dip(lt,2.5)})`; ul.style.visibility=lt<3.0?'visible':'hidden';
+    const k=eio(P(lt,2.5,3.0)), kk=root.querySelector('.kicker'), lg=root.querySelector('.logos');
+    kk.style.opacity=1-k; kk.style.transform=`translateY(${-40*k}px)`;
+    lg.style.opacity=1-k; lg.style.transform=`translateY(${60*k}px)`;
+    const rd=$('s1road'), m=eio(P(lt,3.0,4.0));
+    rd.style.display=lt>=3.0?'block':'none';
+    if(lt>=3.0){box(rd,lr(UL,[0,320,1920,360],m)); rd.style.background=mix('#D3E2F7','#D5DBE3',m);}
+  },
+
+  lt=>{ // S2 : 실제 사례
+    const g=eo(P(lt,0,0.5));
+    $('sw1').setAttribute('y',320-90*g); $('sw1').setAttribute('height',90*g);
+    $('sw2').setAttribute('height',90*g);
+    $('roofs').setAttribute('transform',`translate(0,${(1-eo(P(lt,0.3,0.8)))*-260})`);
+    $('pkT').setAttribute('transform',`translate(${(1-eo(P(lt,0.5,1.0)))*1900},0)`);
+    $('pkB').setAttribute('transform',`translate(${(1-eo(P(lt,1.0,1.5)))*-1900},0)`);
+    const c=eo(P(lt,0.5,1.0)), cp=$('s2cap'); cp.style.opacity=c*(1-P(lt,7.0,7.3));
+    const tx=lerp(-320,720,ec(P(lt,1.0,2.5)))+70*eo(P(lt,5.5,6.0));
+    $('taxi').setAttribute('transform',`translate(${tx},440)`);
+    const py=lerp(262,452,eio(P(lt,2.5,3.0))), ped=$('ped');
+    ped.setAttribute('transform',`translate(1120,${py})`); ped.style.opacity=P(lt,2.4,2.6);
+    const rr=$('ring'); rr.setAttribute('r',lerp(44,84,eo(P(lt,3.0,3.5)))+10*(dip(lt,6.0)+dip(lt,6.5))); rr.setAttribute('cy',py+8); rr.style.opacity=P(lt,3.0,3.1);
+    const m=eio(P(lt,3.5,4.0)), out=eio(P(lt,7.0,7.6));
+    $('road').setAttribute('transform',`translate(${lerp(0,-120,m)-1400*out},${lerp(0,160,m)}) scale(${lerp(1,.6,m)})`);
+    const X=lt<7?lerp(1920,1000,m):lerp(1000,0,out);
+    $('panel').style.clipPath=`inset(0 0 0 ${X}px)`;
+    const pp=eio(P(lt,5.5,5.8)), ex=eio(P(lt,7.0,7.5)), acc=dip(lt,6.0)+dip(lt,6.5);
+    const b=eo(P(lt,4.0,4.4));
+    [$('brk'),$('brkl')].forEach(e=>{e.style.transform=`translateY(${600*ex}px) scale(${b})`;e.style.opacity=lerp(1,.45,pp);});
+    const a=eo(P(lt,4.5,4.9)), al=$('accl'); al.style.transform=`translateY(${600*ex}px) scale(${a})`;
+    const ar=$('arrow'); ar.style.opacity=P(lt,5.0,5.1)*(1-ex);
+    ar.style.transform=`translateY(${lerp(-180,0,eo(P(lt,5.0,5.4)))+60*pp+16*acc-200*ex}px)`;
+    const sc=lerp(1,.8,pp)-.035*acc, q=eio(P(lt,7.2,8.0));
+    const r=lr([1580,220+310*(1-sc),160,310*sc],[825,200,270,400],q), ac=$('acc');
+    box(ac,r); ac.style.transform=`scale(${a})`;
+  },
+
+  lt=>{ // S3 : 페달 → 방패 (2D→3D)
+    const r=eio(P(lt,0.5,2.0)), m=eio(P(lt,2.5,3.0)), up=eio(P(lt,3.5,4.0));
+    const w=lerp(270,340,m), h=400, cy=400-lerp(0,80,up);
+    const zoom=lerp(1,16,ein(P(lt,7.2,7.9)));
+    const sc=(1+0.035*(dip(lt,5.5)+dip(lt,6.0)+dip(lt,6.5)))*zoom;
+    const p=$('ped3'); box(p,[960-w/2,cy-h/2,w,h]);
+    p.style.transform=`scale(${sc}) rotateX(${18*Math.sin(Math.PI*r)}deg) rotateY(${360*r}deg)`;
+    const poly=polyOf(m);
+    layers.forEach((L,i)=>{L.style.clipPath=poly;L.style.transform=`translateZ(${-i*6*(1-m)}px)`;L.style.background=i===0?'#fff':mix('#C3CAD4','#FFFFFF',m);});
+    $('grv').style.opacity=1-m;
+    $('chkp').setAttribute('stroke-dashoffset',320*(1-eo(P(lt,3.0,3.5))));
+    $('chkp').style.opacity=1-P(lt,7.0,7.25);
+    const rp=P(lt,2.0,2.8), rs=lerp(360,820,eo(rp)), rg=$('ring3');
+    rg.style.display=lt>=2.0&&rp<1?'block':'none';
+    box(rg,[960-rs/2,400-rs/2,rs,rs]); rg.style.opacity=1-rp;
+    const wd=2600*eio(P(lt,2.5,3.0)); box($('wipe'),[960-wd/2,400-wd/2,wd,wd]);
+    const ex=eio(P(lt,7.0,7.3));
+    [['l1',4.0],['l2',4.5]].forEach(([id,t0])=>{const e=$(id),l=eo(P(lt,t0,t0+0.5));e.style.opacity=l*(1-ex);e.style.transform=`translateY(${(1-l)*36+40*ex}px)`;});
+  },
+
+  lt=>{ // S4 : 속도계
+    const ex=eio(P(lt,7.0,7.4));
+    [['s4cap',0.5],['timer',1.0]].forEach(([id,t0])=>{const e=$(id),l=eo(P(lt,t0,t0+0.5));e.style.opacity=l*(1-ex);e.style.transform=`translateY(${(1-l)*30-40*ex}px)`;});
+    $('tfill').style.width=400*P(lt,1.5,6.0)+'px';
+    const vals={L:38*ec(P(lt,1.5,6.0)), R:9*spr(lt-1.5,7)};
+    const shrink=1-eio(P(lt,7.0,7.5));
+    ['L','R'].forEach((k,j)=>{
+      const o=G4[k], cx=o.cx, d=eo(P(lt,j*0.5,j*0.5+0.5)), v=vals[k];
+      o.grp.setAttribute('transform',`translate(${cx},520) scale(${shrink}) translate(${-cx},-520)`);
+      o.grp.style.opacity=shrink;
+      o.track.setAttribute('d',arcD(cx,520,240,135,135+270*d)); o.track.style.opacity=d>0?1:0;
+      o.ticks.style.opacity=d; o.title.style.opacity=eo(P(lt,0.5+j*0.5,1.0+j*0.5));
+      o.arc.setAttribute('d',arcD(cx,520,240,135,ang(v))); o.arc.style.opacity=v>0.05?1:0;
+      const [x,y]=pt(cx,520,170,ang(v)); o.nd.setAttribute('x2',x); o.nd.setAttribute('y2',y);
+      o.nd.style.opacity=o.hub.style.opacity=o.numEl.style.opacity=P(lt,1.0+j*0.25,1.3+j*0.25);
+      o.num.textContent=Math.round(v);
+      const ps=k==='R'?1+0.15*dip(lt,2.5):1;
+      o.numEl.setAttribute('transform',`translate(${cx},820) scale(${ps}) translate(${-cx},-820)`);
+    });
+    const bd=$('badge'), b=eo(P(lt,6.0,6.4)), q=eio(P(lt,7.2,8.0));
+    const s=lerp(.4,1,b)*(1+0.06*dip(lt,6.5));
+    box(bd,lr([830,390,260,260],BAR0,q));
+    const r1=lerp(130,18,q), r2=lerp(130,0,q);
+    bd.style.borderRadius=`${r1}px ${r1}px ${r2}px ${r2}px`;
+    bd.style.background=mix(GR,GRAY,q);
+    bd.style.opacity=lt<6.0?0:Math.min(1,b*1.4);
+    bd.style.transform=`scale(${q>0?1:s})`;
+    $('badget').style.opacity=1-P(lt,7.0,7.2);
+  },
+
+  lt=>{ // S5 : 막대
+    const ex=eio(P(lt,7.0,7.4)), coll=1-eio(P(lt,7.0,7.5));
+    [['s5cap',0.5],['legend',0.5]].forEach(([id,t0])=>{const e=$(id),l=eo(P(lt,t0,t0+0.5));e.style.opacity=l*(1-ex);e.style.transform=`translateY(${(1-l)*30-40*ex}px)`;});
+    BARS.forEach(([,r],i)=>{
+      const g=i===0?1:eo(P(lt,0.5*i,0.5*i+0.5)), q=eio(P(lt,2.0+0.5*i,3.0+0.5*i));
+      const h=BH*g*(1-r/100*q)*coll, br=$('br'+i);
+      br.style.top=(BASE-h)+'px'; br.style.height=h+'px'; br.style.background=mix(GRAY,BLUE,q);
+      $('gh'+i).style.opacity=(i===0?P(lt,0,0.3):g)*(1-ex);
+      const n=$('bn'+i); n.style.opacity=g*(1-ex); n.style.transform=`translateY(${(1-g)*30+40*ex}px)`;
+      const v=$('bv'+i); v.textContent=fmt(r*q); v.style.opacity=P(lt,2.0+.5*i,2.2+.5*i)*(1-ex);
+      v.style.transform=`translateY(${-40*ex}px) scale(${1+0.12*dip(lt,4.5+0.5*i)})`;
+    });
+    const b=$('b5'), q=eio(P(lt,7.4,8.0)), gx=eo(P(lt,0,0.5));
+    box(b,lr(B5A,B5B,q)); b.style.background=mix(INK,GRAY,q); b.style.transform=`scaleX(${gx})`;
+  },
+
+  lt=>{ // S6 : 계단 그래프
+    const ex=eio(P(lt,5.0,5.4));
+    const c=$('s6cap'), cl0=eo(P(lt,0,0.5)); c.style.opacity=cl0*(1-ex);
+    $('b6').style.opacity=1-ex;
+    G6.months.forEach((t,i)=>{const l=eo(P(lt,i*0.1,i*0.1+0.5));t.style.opacity=l*(1-ex);t.setAttribute('transform',`translate(0,${(1-l)*-30})`);});
+    G6.guides.forEach((ln,i)=>{ln.setAttribute('y2',300+500*eo(P(lt,i*0.1,i*0.1+0.5)));ln.style.opacity=1-ex;});
+    G6.d0.style.opacity=P(lt,0.4,0.5)*(1-ex);
+    const drawn=eio(P(lt,0.5,3.0))*G6.len, d=drawn*(1-eio(P(lt,5.0,5.5)));
+    G6.path.setAttribute('stroke-dashoffset',G6.len-d);
+    const q=eio(P(lt,5.2,6.0));
+    for(let i=1;i<4;i++){
+      const on=drawn>=G6.cum[i]-1;
+      const L=G6.lbls[i]; L.style.opacity=on?1-ex:0;
+      if(i===3){const s=1+0.1*(dip(lt,3.5)+dip(lt,4.0)+dip(lt,4.5)), X=G6.X[3], Y=G6.Y[3]+110;
+        L.setAttribute('transform',`translate(${X},${Y}) scale(${s}) translate(${-X},${-Y})`);}
+      const D=G6.dots[i];
+      if(i<3) D.style.opacity=on?1-ex:0;
+      else{D.style.opacity=on?1:0; D.setAttribute('cx',lerp(1440,705,q)); D.setAttribute('cy',lerp(680,176,q)); D.setAttribute('r',lerp(24,48,q)); D.setAttribute('fill',mix(BLUE,GR,q));}
+    }
+  },
+
+  lt=>{ // S7 : 이용자 평가
+    const ex=eio(P(lt,9.0,9.5));
+    const c=$('s7cap'), cl0=eo(P(lt,0.5,1.0)); c.style.opacity=cl0*(1-ex);
+    G7.forEach((o,i)=>{
+      const f=i<3?eio(P(lt,0.5+i*0.5,1.0+i*0.5)):0, hh=260*f;
+      o.r.setAttribute('y',o.y+260-hh); o.r.setAttribute('height',hh);
+      let nod=0; for(let k=0;k<10;k++){ if(k%4===i) nod+=dip(lt,4.0+k*0.5); }
+      o.ol.style.opacity=eo(P(lt,i*0.1,i*0.1+0.4));
+      o.grp.setAttribute('transform',`translate(0,${-12*nod-500*ex})`);
+    });
+    const n=eo(P(lt,2.0,2.6)), cn=ec(P(lt,2.0,3.5)), n7=$('n7');
+    n7.style.opacity=n*(1-ex); n7.style.transform=`translateY(${(1-n)*40-80*ex}px)`; n7.textContent=(75.1*cn).toFixed(1)+'%';
+    const t=eo(P(lt,3.5,4.0)), t7=$('t7');
+    t7.style.opacity=t; t7.style.transform=`translateY(${(1-t)*30}px)`;
+    $('t7a').style.opacity=1-ex;
+    const mo=lt>=9.0, m7=$('m7'), q=eio(P(lt,9.2,10.0));
+    $('chip').style.visibility=mo?'hidden':'visible';
+    m7.style.display=mo?'block':'none';
+    if(mo){box(m7,lr(CHIP,UL,q)); m7.style.background=mix(GR,'#D3E2F7',q); m7.style.borderRadius=lerp(12,0,q)+'px'; m7.style.lineHeight=CHIP[3]+'px'; $('m7t').style.opacity=1-P(lt,9.0,9.3);}
+  },
+
+  lt=>{ // S8 : 엔드 타이틀 (마지막 프레임 = 첫 프레임)
+    const root=$('s8');
+    root.querySelectorAll('.w>span').forEach((w,i)=>{const p=eo(P(lt,i*0.5,i*0.5+0.6));w.style.transform=`translateY(${(1-p)*118}%)`;});
+    const k=eo(P(lt,2.5,3.1)), kk=root.querySelector('.kicker'); kk.style.opacity=k; kk.style.transform=`translateY(${(1-k)*-40}px)`;
+    const l=eo(P(lt,3.0,3.6)), lg=root.querySelector('.logos'); lg.style.opacity=l; lg.style.transform=`translateY(${(1-l)*60}px)`;
+  },
+];
+const scenes=['s1','s2','s3','s4','s5','s6','s7','s8'].map($);
+
+function subs(t){
+  const bx=$('sub'), tx=$('subt');
+  const k=SUB.findIndex(s=>t>=s[0]&&t<s[1]);
+  if(k<0){bx.style.opacity=0;return;}
+  const [a,b,txt]=SUB[k];
+  const prevC=k>0&&SUB[k-1][1]===a, nextC=k<SUB.length-1&&SUB[k+1][0]===b;
+  if(tx.textContent!==txt) tx.textContent=txt;
+  const pin=prevC?1:eo(P(t,a,a+0.4)), pout=nextC?1:1-P(t,b-0.3,b);
+  bx.style.opacity=Math.min(pin,pout);
+  bx.style.transform=`translateX(-50%) translateY(${(1-pin)*24}px)`;
+  const ti=prevC?eo(P(t,a,a+0.35)):1;
+  tx.style.display='inline-block'; tx.style.opacity=ti; tx.style.transform=`translateY(${(1-ti)*20}px)`;
+}
+function foot(t){
+  const f=$('fn'), k=FN.findIndex(s=>t>=s[0]&&t<s[1]);
+  if(k<0){f.style.opacity=0;return;}
+  const [a,b,txt,col]=FN[k]; f.textContent=txt; f.style.color=col;
+  f.style.opacity=eo(P(t,a,a+0.4))*(1-P(t,b-0.3,b));
+}
+
+function seek(t){
+  t=cl(t,0,DUR);
+  for(let i=0;i<8;i++){
+    const on=t>=B[i]&&(t<B[i+1]||i===7);
+    scenes[i].style.display=on?'block':'none';
+    if(on) R[i](t-B[i]);
+  }
+  subs(t); foot(t);
+}
+window.seek=seek;
+
+// ---------- 사운드트랙 (Web Audio, OfflineAudioContext) ----------
+async function renderAudio(){
+  const SR=48000, ctx=new OfflineAudioContext(2,SR*DUR,SR), beat=60/BPM;
+  const master=ctx.createGain(), comp=ctx.createDynamicsCompressor();
+  comp.threshold.value=-16; comp.ratio.value=4; comp.attack.value=0.005; comp.release.value=0.15;
+  master.gain.setValueAtTime(0.5,0); master.gain.setValueAtTime(0.5,DUR-1); master.gain.linearRampToValueAtTime(0.0001,DUR);
+  master.connect(comp).connect(ctx.destination);
+  const nb=ctx.createBuffer(1,SR*2,SR), nd=nb.getChannelData(0); let sd=7;
+  for(let i=0;i<nd.length;i++){sd=(sd*16807)%2147483647; nd[i]=sd/1073741823.5-1;}
+  const noise=(t,d)=>{const s=ctx.createBufferSource();s.buffer=nb;s.loop=true;s.start(t);s.stop(t+d);return s;};
+  const env=(g,t,peak,att,dec)=>{g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(peak,t+att);g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec);};
+  const filt=(type,f,q=1)=>{const b=ctx.createBiquadFilter();b.type=type;b.frequency.value=f;b.Q.value=q;return b;};
+  const nbeats=Math.round(DUR/beat);
+  // 킥: 매 박
+  for(let k=0;k<nbeats;k++){const t=k*beat,o=ctx.createOscillator(),g=ctx.createGain();
+    o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(45,t+0.12);env(g,t,0.85,0.004,0.36);
+    o.connect(g).connect(master);o.start(t);o.stop(t+0.42);}
+  // 하이햇: 엇박
+  for(let k=0;k<nbeats;k++){const t=k*beat+beat/2,g=ctx.createGain();env(g,t,0.05,0.002,0.05);noise(t,0.08).connect(filt('highpass',7500)).connect(g).connect(master);}
+  // 베이스·패드: 마디마다 C-G-Am-F
+  const PROG=[[65.41,[261.63,329.63,392.0]],[49.0,[246.94,293.66,392.0]],[55.0,[261.63,329.63,440.0]],[43.65,[261.63,349.23,440.0]]];
+  for(let b=0;b*2<DUR;b++){const t0=b*2,[root,ch]=PROG[b%4];
+    for(let e=0;e<8;e++){const t=t0+e*0.25,o=ctx.createOscillator(),g=ctx.createGain();o.type='sawtooth';o.frequency.value=root*(e%2?2:1);
+      env(g,t,0.09,0.01,0.2);o.connect(filt('lowpass',320,1)).connect(g).connect(master);o.start(t);o.stop(t+0.25);}
+    ch.forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.type='triangle';o.frequency.value=f;
+      g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(0.022,t0+0.3);g.gain.setValueAtTime(0.022,t0+1.7);g.gain.linearRampToValueAtTime(0.0001,t0+2);
+      o.connect(filt('lowpass',1800)).connect(g).connect(master);o.start(t0);o.stop(t0+2);});}
+  // 장면 전환: 휙(whoosh) → 히트
+  B.slice(1,-1).forEach(t=>{
+    const w=ctx.createGain(),bp=filt('bandpass',300,2);bp.frequency.setValueAtTime(300,t-0.9);bp.frequency.exponentialRampToValueAtTime(4000,t);
+    w.gain.setValueAtTime(0.0001,t-0.9);w.gain.linearRampToValueAtTime(0.14,t-0.02);w.gain.linearRampToValueAtTime(0.0001,t);
+    noise(t-0.9,0.9).connect(bp).connect(w).connect(master);
+    const o=ctx.createOscillator(),g=ctx.createGain();o.frequency.setValueAtTime(90,t);o.frequency.exponentialRampToValueAtTime(35,t+0.5);env(g,t,0.9,0.003,0.9);o.connect(g).connect(master);o.start(t);o.stop(t+1);
+    const h=ctx.createGain();env(h,t,0.28,0.002,0.35);noise(t,0.4).connect(filt('bandpass',1300,0.8)).connect(h).connect(master);
+    const c=ctx.createGain();env(c,t,t===52?0.16:0.07,0.003,t===52?1.8:1.0);noise(t,2).connect(filt('highpass',5000)).connect(c).connect(master);
+  });
+  // 라이저: 엔드 타이틀 직전 2마디
+  {const t0=48,t1=52,g=ctx.createGain(),bp=filt('bandpass',200,4);bp.frequency.setValueAtTime(200,t0);bp.frequency.exponentialRampToValueAtTime(6000,t1);
+   g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(0.22,t1-0.02);g.gain.linearRampToValueAtTime(0.0001,t1);noise(t0,t1-t0).connect(bp).connect(g).connect(master);
+   const o=ctx.createOscillator(),og=ctx.createGain();o.type='sawtooth';o.frequency.setValueAtTime(110,t0);o.frequency.exponentialRampToValueAtTime(880,t1);
+   og.gain.setValueAtTime(0.0001,t0);og.gain.linearRampToValueAtTime(0.05,t1-0.02);og.gain.linearRampToValueAtTime(0.0001,t1);o.connect(filt('lowpass',2200)).connect(og).connect(master);o.start(t0);o.stop(t1);}
+  // 장치 경고음 1회 (14.0초)
+  {const t=14.0,o=ctx.createOscillator(),g=ctx.createGain();o.frequency.value=1320;g.gain.setValueAtTime(0.0001,t);g.gain.linearRampToValueAtTime(0.2,t+0.005);g.gain.setValueAtTime(0.2,t+0.28);g.gain.linearRampToValueAtTime(0.0001,t+0.32);o.connect(g).connect(master);o.start(t);o.stop(t+0.33);}
+  const buf=await ctx.startRendering();
+  const L=buf.getChannelData(0),Rr=buf.getChannelData(1),n=L.length,ab=new ArrayBuffer(44+n*4),v=new DataView(ab);
+  const ws=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i));};
+  ws(0,'RIFF');v.setUint32(4,36+n*4,true);ws(8,'WAVE');ws(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,2,true);
+  v.setUint32(24,SR,true);v.setUint32(28,SR*4,true);v.setUint16(32,4,true);v.setUint16(34,16,true);ws(36,'data');v.setUint32(40,n*4,true);
+  for(let i=0,o=44;i<n;i++,o+=4){v.setInt16(o,cl(L[i],-1,1)*32767,true);v.setInt16(o+2,cl(Rr[i],-1,1)*32767,true);}
+  return ab;
+}
+window.renderAudioB64=async()=>{const u8=new Uint8Array(await renderAudio());let s='';for(let i=0;i<u8.length;i+=0x8000)s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000));return btoa(s);};
+
+// ---------- 초기화 ----------
+window.ready=(async()=>{
+  await document.fonts.load('800 64px NSKR').catch(()=>{});
+  await document.fonts.load('800 64px "Noto Sans KR"').catch(()=>{});
+  await document.fonts.ready;
+  await Promise.all([...document.images].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;})));
+  measure(); seek(0); return true;
+})();
+
+// ---------- 웹 재생기 (깃허브 페이지용, 렌더링 때는 꺼짐) ----------
+if(!window.__RENDER__){
+  const st=$('stage'), fit=()=>{const k=Math.min(innerWidth/1920,innerHeight/1080);st.style.transform=`scale(${k})`;st.style.left=(innerWidth-1920*k)/2+'px';st.style.top=(innerHeight-1080*k)/2+'px';};
+  addEventListener('resize',fit); fit();
+  const pl=$('play'); pl.style.display='flex';
+  let actx, t0;
+  const loop=()=>{seek(((actx.currentTime-t0)%DUR+DUR)%DUR);requestAnimationFrame(loop);};
+  pl.onclick=async()=>{
+    pl.firstChild.textContent='준비 중…';
+    await window.ready;
+    const ab=await renderAudio();
+    actx=new AudioContext(); const buf=await actx.decodeAudioData(ab);
+    const src=actx.createBufferSource(); src.buffer=buf; src.loop=true; src.connect(actx.destination);
+    t0=actx.currentTime+0.05; src.start(t0); pl.style.display='none'; loop();
+  };
+}
+</script>
+</body>
+</html>
