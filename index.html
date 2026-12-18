@@ -14,14 +14,16 @@ body{font-family:'NSKR','Noto Sans KR','Malgun Gothic',sans-serif;color:#0F1B2D;
 .scene{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#fff;display:none}
 .abs{position:absolute}
 .cap{position:absolute;left:96px;top:64px;font-size:40px;font-weight:600;color:#4A5565;border-left:10px solid #0A5BD3;padding-left:22px;line-height:1.3}
-.title{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:144px;font-weight:800;line-height:1.28}
+.title{position:absolute;left:0;right:0;top:300px;text-align:center;font-size:144px;font-weight:800;line-height:1.28;color:#fff}
 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding:0 .02em .06em}
 .w>span{display:inline-block}
 .blue{color:#0A5BD3}
 .hl{position:relative;display:inline-block}
 .hl .w{position:relative}
-.ul{position:absolute;left:0;right:0;bottom:.12em;height:.22em;background:#D3E2F7;transform-origin:50% 100%}
-.kicker{position:absolute;left:0;right:0;top:200px;text-align:center;font-size:48px;font-weight:600;color:#4A5565}
+.ul{position:absolute;left:-.14em;right:-.14em;top:.06em;bottom:.02em;background:#fff;border-radius:.14em;transform-origin:0 50%}
+.hl .w>span{color:#0A5BD3}
+.kicker{position:absolute;left:0;right:0;top:200px;text-align:center;font-size:48px;font-weight:600;color:#DCE8FB}
+.plate{background:#fff;padding:22px 56px;border-radius:999px;display:flex}
 .logos{position:absolute;left:0;right:0;top:790px;display:flex;justify-content:center;align-items:center;gap:110px}
 #sub{position:absolute;left:50%;top:880px;background:rgba(15,27,45,.95);color:#fff;font-size:64px;font-weight:700;padding:20px 60px 24px;border-radius:999px;white-space:nowrap;opacity:0;line-height:1.3;z-index:10}
 #fn{position:absolute;left:96px;top:1026px;font-size:30px;font-weight:500;opacity:0;z-index:10}
@@ -170,9 +172,12 @@ const TITLE=`<div class="kicker">페달오조작 방지장치 효과분석 결�
   <div><span class="w"><span>헷갈려</span></span> <span class="w"><span>밟아도,</span></span></div>
   <div><span class="w"><span>차가</span></span> <span class="w"><span>먼저</span></span> <span class="hl"><span class="ul"></span><span class="w blue"><span>멈춥니다</span></span></span></div>
 </div>
-<div class="logos"><img src="assets/logo_molit.png" style="height:120px" alt="국토교통부"><img src="assets/logo_ts.png" style="height:66px" alt="한국교통안전공단"></div>`;
-$('s1').innerHTML='<div id="s1road" class="abs" style="background:#D3E2F7;display:none"></div>'+TITLE;
-$('s8').innerHTML=TITLE;
+<div class="logos"><div class="plate"><img src="assets/logo_ts.png" style="height:70px" alt="한국교통안전공단"></div></div>`;
+const GAUGE=`<svg class="gauge abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0;top:0"><path class="garc" d="M200 1000 A760 760 0 0 1 1720 1000" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="10" stroke-dasharray="2388" stroke-dashoffset="0"/><g class="gticks"></g><line class="gnd" x1="960" y1="1000" x2="200" y2="1000" stroke="rgba(255,255,255,.35)" stroke-width="16" stroke-linecap="round"/><circle cx="960" cy="1000" r="44" fill="rgba(255,255,255,.35)"/></svg>`;
+$('s1').innerHTML='<div id="s1bg" class="abs" style="background:#0A5BD3"></div>'+GAUGE+TITLE;
+$('s8').innerHTML=GAUGE+TITLE; $('s8').style.background='#0A5BD3';
+document.querySelectorAll('.gticks').forEach(g=>{for(let k=0;k<=12;k++){const a=Math.PI*(1+k/12);S('line',{x1:960+720*Math.cos(a),y1:1000+720*Math.sin(a),x2:960+(k%3?690:660)*Math.cos(a),y2:1000+(k%3?690:660)*Math.sin(a),stroke:'rgba(255,255,255,.3)','stroke-width':k%3?5:9},g);}});
+const needle=(root,v)=>{const a=Math.PI*(1+v/60);const n=root.querySelector('.gnd');n.setAttribute('x2',960+650*Math.cos(a));n.setAttribute('y2',1000+650*Math.sin(a));};
 
 // ---------- S2 ----------
 (function(){
@@ -288,25 +293,27 @@ let UL=[0,0,1,1], CHIP=[0,0,1,1];
 function measure(){
   const st=$('stage'), sr=st.getBoundingClientRect(), k=sr.width/1920;
   const rel=el=>{const r=el.getBoundingClientRect();return [(r.left-sr.left)/k,(r.top-sr.top)/k,r.width/k,r.height/k];};
-  seek(1.0); UL=rel($('s1').querySelector('.ul'));
   seek(49.0); CHIP=rel($('chip'));
 }
 
 // ---------- 장면 렌더러 ----------
 const R=[
-  lt=>{ // S1 : 훅 → 하이라이트 바가 도로로
+  lt=>{ // S1 : 속도계 훅 → 파란 배경이 도로로 접힘
     const root=$('s1');
     root.querySelectorAll('.w>span').forEach((w,i)=>{
       const ex=eio(P(lt,3.0+i*0.06,3.5+i*0.06));
       w.style.transform=`translateY(${dip(lt,0.5+i*0.5)*9-ex*118}%)`;
     });
-    const ul=root.querySelector('.ul'); ul.style.transform=`scaleY(${1+0.9*dip(lt,2.5)})`; ul.style.visibility=lt<3.0?'visible':'hidden';
-    const k=eio(P(lt,2.5,3.0)), kk=root.querySelector('.kicker'), lg=root.querySelector('.logos');
+    const ul=root.querySelector('.ul');
+    ul.style.transform=`scaleX(${1-eio(P(lt,3.0,3.3))}) scale(${1+0.06*dip(lt,2.5)})`;
+    let v=15*eo(P(lt,.5,.8))+15*eo(P(lt,1,1.3))+15*eo(P(lt,1.5,1.8))+10*eo(P(lt,2,2.3));
+    v*=1-eo(P(lt,2.5,2.75)); needle(root,v);
+    const k=eio(P(lt,2.5,3.0)), kk=root.querySelector('.kicker'), lg=root.querySelector('.logos'), gg=root.querySelector('.gauge');
     kk.style.opacity=1-k; kk.style.transform=`translateY(${-40*k}px)`;
     lg.style.opacity=1-k; lg.style.transform=`translateY(${60*k}px)`;
-    const rd=$('s1road'), m=eio(P(lt,3.0,4.0));
-    rd.style.display=lt>=3.0?'block':'none';
-    if(lt>=3.0){box(rd,lr(UL,[0,320,1920,360],m)); rd.style.background=mix('#D3E2F7','#D5DBE3',m);}
+    gg.style.opacity=1-eio(P(lt,2.8,3.2)); gg.style.transform=`translateY(${200*eio(P(lt,2.8,3.4))}px)`;
+    const bg=$('s1bg'), m=eio(P(lt,3.0,4.0));
+    box(bg,lr([0,0,1920,1080],[0,320,1920,360],m)); bg.style.background=mix(BLUE,'#D5DBE3',m);
   },
 
   lt=>{ // S2 : 실제 사례
@@ -442,12 +449,16 @@ const R=[
     const mo=lt>=9.0, m7=$('m7'), q=eio(P(lt,9.2,10.0));
     $('chip').style.visibility=mo?'hidden':'visible';
     m7.style.display=mo?'block':'none';
-    if(mo){box(m7,lr(CHIP,UL,q)); m7.style.background=mix(GR,'#D3E2F7',q); m7.style.borderRadius=lerp(12,0,q)+'px'; m7.style.lineHeight=CHIP[3]+'px'; $('m7t').style.opacity=1-P(lt,9.0,9.3);}
+    if(mo){box(m7,lr(CHIP,[0,0,1920,1080],q)); m7.style.background=mix(GR,BLUE,Math.min(1,q*3)); m7.style.borderRadius=lerp(12,0,q)+'px'; m7.style.lineHeight=CHIP[3]+'px'; $('m7t').style.opacity=1-P(lt,9.0,9.3);}
   },
 
   lt=>{ // S8 : 엔드 타이틀 (마지막 프레임 = 첫 프레임)
     const root=$('s8');
     root.querySelectorAll('.w>span').forEach((w,i)=>{const p=eo(P(lt,i*0.5,i*0.5+0.6));w.style.transform=`translateY(${(1-p)*118}%)`;});
+    root.querySelector('.ul').style.transform=`scaleX(${eo(P(lt,2.0,2.5))})`;
+    const arc=root.querySelector('.garc'); arc.setAttribute('stroke-dashoffset',2388*(1-eio(P(lt,0,1.0))));
+    root.querySelector('.gticks').style.opacity=eo(P(lt,0.3,1.0));
+    needle(root,55*eio(P(lt,0.5,1.5))*(1-eo(P(lt,2.0,2.3))));
     const k=eo(P(lt,2.5,3.1)), kk=root.querySelector('.kicker'); kk.style.opacity=k; kk.style.transform=`translateY(${(1-k)*-40}px)`;
     const l=eo(P(lt,3.0,3.6)), lg=root.querySelector('.logos'); lg.style.opacity=l; lg.style.transform=`translateY(${(1-l)*60}px)`;
   },
