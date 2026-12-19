@@ -23,7 +23,7 @@ body{font-family:'NSKR','Noto Sans KR','Malgun Gothic',sans-serif;color:#0F1B2D;
 .ul{position:absolute;left:-.14em;right:-.14em;top:.06em;bottom:.02em;background:#fff;border-radius:.14em;transform-origin:0 50%}
 .hl .w>span{color:#0A5BD3}
 .kicker{position:absolute;left:0;right:0;top:200px;text-align:center;font-size:48px;font-weight:600;color:#DCE8FB}
-.plate{background:#fff;padding:22px 56px;border-radius:999px;display:flex}
+.plate{background:#fff;padding:14px 56px;border-radius:999px;display:flex}
 .logos{position:absolute;left:0;right:0;top:790px;display:flex;justify-content:center;align-items:center;gap:110px}
 #sub{position:absolute;left:50%;top:880px;background:rgba(15,27,45,.95);color:#fff;font-size:64px;font-weight:700;padding:20px 60px 24px;border-radius:999px;white-space:nowrap;opacity:0;line-height:1.3;z-index:10}
 #fn{position:absolute;left:96px;top:1026px;font-size:30px;font-weight:500;opacity:0;z-index:10}
@@ -172,7 +172,7 @@ const TITLE=`<div class="kicker">페달오조작 방지장치 효과분석 결�
   <div><span class="w"><span>헷갈려</span></span> <span class="w"><span>밟아도,</span></span></div>
   <div><span class="w"><span>차가</span></span> <span class="w"><span>먼저</span></span> <span class="hl"><span class="ul"></span><span class="w blue"><span>멈춥니다</span></span></span></div>
 </div>
-<div class="logos"><div class="plate"><img src="assets/logo_ts.png" style="height:70px" alt="한국교통안전공단"></div></div>`;
+<div class="logos"><div class="plate" style="align-items:center;gap:64px"><img src="assets/logo_molit.png" style="height:96px" alt="국토교통부"><img src="assets/logo_ts.png" style="height:64px" alt="한국교통안전공단"></div></div>`;
 const GAUGE=`<svg class="gauge abs" width="1920" height="1080" viewBox="0 0 1920 1080" style="left:0;top:0"><path class="garc" d="M200 1000 A760 760 0 0 1 1720 1000" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="10" stroke-dasharray="2388" stroke-dashoffset="0"/><g class="gticks"></g><line class="gnd" x1="960" y1="1000" x2="200" y2="1000" stroke="rgba(255,255,255,.35)" stroke-width="16" stroke-linecap="round"/><circle cx="960" cy="1000" r="44" fill="rgba(255,255,255,.35)"/></svg>`;
 $('s1').innerHTML='<div id="s1bg" class="abs" style="background:#0A5BD3"></div>'+GAUGE+TITLE;
 $('s8').innerHTML=GAUGE+TITLE; $('s8').style.background='#0A5BD3';
